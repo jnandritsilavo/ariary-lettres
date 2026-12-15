@@ -1,0 +1,51 @@
+{
+  "name": "ariary-lettres",
+  "version": "1.0.0",
+  "description": "Écrire un montant en ariary en toutes lettres, en français et en malgache. Write Malagasy ariary amounts in words, in French and Malagasy.",
+  "main": "ariary-lettres.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./ariary-lettres.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "ariary-lettres": "bin/ariary-lettres.js"
+  },
+  "files": [
+    "ariary-lettres.js",
+    "index.mjs",
+    "index.d.ts",
+    "bin/"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "ariary",
+    "MGA",
+    "Madagascar",
+    "malagasy",
+    "malgache",
+    "montant en lettres",
+    "nombre en lettres",
+    "number to words",
+    "facture",
+    "invoice"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jnandritsilavo/ariary-lettres.git"
+  },
+  "homepage": "https://github.com/jnandritsilavo/ariary-lettres#readme",
+  "bugs": {
+    "url": "https://github.com/jnandritsilavo/ariary-lettres/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

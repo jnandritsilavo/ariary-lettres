@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ariary en lettres — français et malagasy</title>
+  <meta name="description" content="Écrire un montant en ariary en toutes lettres, en français et en malgache. Fonctionne hors ligne.">
+  <style>
+    :root {
+      --fond: #f7f7f4;
+      --carte: #ffffff;
+      --texte: #1d1f1c;
+      --doux: #5e635b;
+      --ligne: #dfe2da;
+      --rouge: #c8102e;
+      --vert: #007a3d;
+      --focus: #1f6feb;
+      --rayon: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fond: #141613;
+        --carte: #1d201c;
+        --texte: #ecefe8;
+        --doux: #a7ada2;
+        --ligne: #353a33;
+        --rouge: #ff5a6e;
+        --vert: #3fcf86;
+        --focus: #6ea8ff;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: var(--fond);
+      color: var(--texte);
+      line-height: 1.5;
+    }
+    .bandeau { height: 6px; background: linear-gradient(90deg, #fff 0 33%, var(--rouge) 33% 66%, var(--vert) 66%); border-bottom: 1px solid var(--ligne); }
+    main { max-width: 760px; margin: 0 auto; padding: 28px 18px 48px; }
+    h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .sous { color: var(--doux); margin: 0 0 24px; }
+    .carte { background: var(--carte); border: 1px solid var(--ligne); border-radius: var(--rayon); padding: 18px; margin-bottom: 18px; }
+    label.titre { display: block; font-weight: 600; margin-bottom: 6px; }
+    .saisie { display: flex; align-items: center; gap: 10px; }
+    #montant {
+      flex: 1; font-size: 1.9rem; font-variant-numeric: tabular-nums; padding: 10px 14px;
+      border: 1px solid var(--ligne); border-radius: 10px; background: transparent; color: var(--texte); min-width: 0;
+    }
+    #montant:focus, textarea:focus, button:focus-visible, select:focus-visible, input[type=checkbox]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .unite { font-size: 1.3rem; color: var(--doux); font-weight: 600; }
+    .erreur { color: var(--rouge); min-height: 1.5em; margin: 8px 0 0; font-size: 0.95rem; }
+    .options { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 14px; font-size: 0.95rem; color: var(--doux); }
+    .options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    select { font: inherit; color: var(--texte); background: transparent; border: 1px solid var(--ligne); border-radius: 8px; padding: 3px 6px; }
+    .resultat { display: grid; gap: 6px; }
+    .resultat + .resultat { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ligne); }
+    .entete { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .langue { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--doux); font-weight: 700; }
+    .texte { font-size: 1.2rem; word-wrap: break-word; min-height: 1.5em; }
+    button {
+      font: inherit; font-size: 0.9rem; cursor: pointer; border-radius: 8px; padding: 5px 12px;
+      border: 1px solid var(--ligne); background: transparent; color: var(--texte);
+    }
+    button:hover { border-color: var(--doux); }
+    button.copie[data-ok] { color: var(--vert); border-color: var(--vert); }
+    details summary { cursor: pointer; font-weight: 600; }
+    textarea {
+      width: 100%; min-height: 120px; margin-top: 10px; font: inherit; font-variant-numeric: tabular-nums;
+      padding: 10px; border: 1px solid var(--ligne); border-radius: 10px; background: transparent; color: var(--texte);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+    td.nombre { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.err { color: var(--rouge); }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    footer { color: var(--doux); font-size: 0.88rem; text-align: center; }
+    footer a { color: inherit; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="bandeau" aria-hidden="true"></div>
+  <main>
+    <h1>Ariary en lettres</h1>
+    <p class="sous">Écrivez un montant en chiffres, il s'affiche en toutes lettres en français et en malagasy.
+      Tout se fait sur votre appareil, même sans internet.</p>
+
+    <section class="carte" aria-labelledby="t-montant">
+      <label class="titre" id="t-montant" for="montant">Montant / Vola</label>
+      <div class="saisie">
+        <input id="montant" inputmode="numeric" autocomplete="off" spellcheck="false" value="1 250 000" aria-describedby="erreur">
+        <span class="unite">Ar</span>
+      </div>
+      <p class="erreur" id="erreur" role="alert"></p>
+      <div class="options">
+        <label><input type="checkbox" id="opt-devise" checked> Ajouter « ariary »</label>
+        <label>Majuscules
+          <select id="opt-majuscule">
+            <option value="aucune">aucune</option>
+            <option value="premiere" selected>première lettre</option>
+            <option value="mots">chaque mot</option>
+            <option value="toutes">TOUT</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="opt-1990"> Orthographe 1990 (français)</label>
+        <label><input type="checkbox" id="opt-facture"> Phrase de facture</label>
+      </div>
+    </section>
+
+    <section class="carte" aria-live="polite">
+      <div class="resultat">
+        <div class="entete"><span class="langue" id="l-fr">Français</span><button class="copie" data-cible="fr">Copier</button></div>
+        <div class="texte" id="fr" aria-labelledby="l-fr"></div>
+      </div>
+      <div class="resultat">
+        <div class="entete"><span class="langue" id="l-mg">Malagasy</span><button class="copie" data-cible="mg">Adika</button></div>
+        <div class="texte" id="mg" lang="mg" aria-labelledby="l-mg"></div>
+      </div>
+    </section>
+
+    <section class="carte">
+      <details>
+        <summary>Plusieurs montants à la fois</summary>
+        <label for="lot" class="sr">Un montant par ligne</label>
+        <textarea id="lot" placeholder="Un montant par ligne, par exemple :&#10;15 000&#10;250 000&#10;1 000 000"></textarea>
+        <div class="actions">
+          <button id="copier-tableau">Copier le tableau (pour Excel)</button>
+        </div>
+        <table id="tableau" hidden>
+          <thead><tr><th>Montant</th><th>Français</th><th>Malagasy</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </section>
+
+    <footer>
+      <p>Logiciel libre sous licence MIT. Une formulation vous semble fausse ? <a href="https://github.com/jnandritsilavo/ariary-lettres/issues">Signalez-la</a>.</p>
+    </footer>
+  </main>
+
+  <script src="ariary-lettres.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var A = window.AriaryLettres;
+      var $ = function (id) { return document.getElementById(id); };
+      var champ = $("montant");
+
+      function options(langue) {
+        return {
+          langue: langue,
+          devise: $("opt-devise").checked,
+          majuscule: $("opt-majuscule").value,
+          orthographe: $("opt-1990").checked ? "1990" : "classique"
+        };
+      }
+
+      function phrase(texteFr) {
+        if (!$("opt-facture").checked) return texteFr;
+        var debut = $("opt-majuscule").value === "toutes"
+          ? "ARRÊTÉE LA PRÉSENTE FACTURE À LA SOMME DE : "
+          : "Arrêtée la présente facture à la somme de : ";
+        return debut + texteFr + ".";
+      }
+
+      function mettreAJour() {
+        var saisie = champ.value;
+        $("erreur").textContent = "";
+        if (saisie.trim() === "") {
+          $("fr").textContent = "";
+          $("mg").textContent = "";
+          return;
+        }
+        try {
+          $("fr").textContent = phrase(A.enLettres(saisie, options("fr")));
+          $("mg").textContent = A.enLettres(saisie, options("mg"));
+        } catch (e) {
+          $("erreur").textContent = e.message;
+          $("fr").textContent = "";
+          $("mg").textContent = "";
+        }
+      }
+
+      // Espaces de milliers pendant la saisie, sans déplacer le curseur.
+      champ.addEventListener("input", function () {
+        var v = champ.value;
+        if (/^[\d\s ]*$/.test(v)) {
+          var chiffresAvant = v.slice(0, champ.selectionStart).replace(/\D/g, "").length;
+          var brut = v.replace(/\D/g, "");
+          var joli = brut.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+          if (joli !== v) {
+            champ.value = joli;
+            var pos = 0, vus = 0;
+            while (pos < joli.length && vus < chiffresAvant) {
+              if (/\d/.test(joli[pos])) vus++;
+              pos++;
+            }
+            champ.setSelectionRange(pos, pos);
+          }
+        }
+        mettreAJour();
+      });
+
+      ["opt-devise", "opt-majuscule", "opt-1990", "opt-facture"].forEach(function (id) {
+        $(id).addEventListener("change", function () { mettreAJour(); lot(); });
+      });
+
+      function copier(texte, bouton) {
+        function ok() {
+          var avant = bouton.textContent;
+          bouton.setAttribute("data-ok", "");
+          bouton.textContent = "✓";
+          setTimeout(function () { bouton.textContent = avant; bouton.removeAttribute("data-ok"); }, 1200);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(texte).then(ok, function () { secours(texte); ok(); });
+        } else {
+          secours(texte);
+          ok();
+        }
+      }
+      function secours(texte) {
+        var t = document.createElement("textarea");
+        t.value = texte;
+        t.setAttribute("readonly", "");
+        t.style.position = "fixed";
+        t.style.opacity = "0";
+        document.body.appendChild(t);
+        t.select();
+        try { document.execCommand("copy"); } catch (e) { /* rien */ }
+        document.body.removeChild(t);
+      }
+
+      Array.prototype.forEach.call(document.querySelectorAll("button.copie"), function (b) {
+        b.addEventListener("click", function () {
+          var texte = $(b.getAttribute("data-cible")).textContent;
+          if (texte) copier(texte, b);
+        });
+      });
+
+      // Plusieurs montants
+      var lignesLot = [];
+      function lot() {
+        var corps = $("tableau").querySelector("tbody");
+        corps.textContent = "";
+        lignesLot = [];
+        var lignes = $("lot").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        $("tableau").hidden = lignes.length === 0;
+        lignes.forEach(function (l) {
+          var tr = document.createElement("tr");
+          var td = function (texte, classe) {
+            var c = document.createElement("td");
+            c.textContent = texte;
+            if (classe) c.className = classe;
+            tr.appendChild(c);
+          };
+          try {
+            var n = A.lireMontant(l);
+            var fr = A.enLettres(n, options("fr"));
+            var mg = A.enLettres(n, options("mg"));
+            td(A.formaterChiffres(n), "nombre");
+            td(fr);
+            td(mg);
+            lignesLot.push([n, fr, mg]);
+          } catch (e) {
+            td(l, "nombre");
+            td(e.message, "err");
+            td("", "err");
+            lignesLot.push([l, e.message, ""]);
+          }
+          corps.appendChild(tr);
+        });
+      }
+      $("lot").addEventListener("input", lot);
+      $("copier-tableau").addEventListener("click", function () {
+        if (!lignesLot.length) return;
+        var tsv = ["Montant\tFrançais\tMalagasy"].concat(lignesLot.map(function (r) { return r.join("\t"); })).join("\n");
+        copier(tsv, $("copier-tableau"));
+      });
+
+      mettreAJour();
+    })();
+  </script>
+</body>
+</html>
